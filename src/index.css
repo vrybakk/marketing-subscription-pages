@@ -1,1 +1,198 @@
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&display=swap');
 @import 'tailwindcss';
+
+:root {
+  /* Design System Colors */
+  --color-black: #1d1d1d;
+  --color-white: #ffffff;
+  --color-primary: #ff0163;
+
+  /* Typography */
+  --font-family: 'Unbounded', sans-serif;
+  --font-size-text: 24px;
+  --font-size-text-large: 28px;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  /* Animation Properties */
+  --animation-duration-slow: 20s;
+  --animation-duration-fast: 10s;
+  --animation-timing: linear;
+
+  /* Spacing */
+  --circle-border-outer: 15px;
+  --circle-border-inner: 55px;
+  --arrow-offset: -20px;
+  --icon-size: 40px;
+  --circle-size: 180px;
+
+  /* Opacity Values */
+  --opacity-border: 0.5;
+  --opacity-border-light: 0.3;
+  --opacity-glow: 0.7;
+  --opacity-glow-medium: 0.6;
+  --opacity-glow-strong: 0.8;
+  --opacity-glow-weak: 0.4;
+}
+
+* {
+  font-family: inherit;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-black);
+  color: var(--color-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Utility Classes */
+.absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.absolute-center-offset {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(var(--arrow-offset), var(--arrow-offset));
+}
+
+.animation-rotate {
+  animation: rotateCircle var(--animation-duration-slow) var(--animation-timing) infinite;
+}
+
+.animation-rotate-fast {
+  animation-duration: var(--animation-duration-fast);
+}
+
+.animation-none {
+  animation: none;
+}
+
+.transition-smooth {
+  transition: transform 0.3s ease-in-out;
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+/* Keyframe Animations */
+@keyframes running-border {
+  0% {
+    border-color: rgba(255, 255, 255, var(--opacity-border-light));
+    box-shadow: 0 0 0 0 rgba(255, 1, 99, var(--opacity-glow));
+  }
+  25% {
+    border-color: rgba(255, 1, 99, var(--opacity-glow-medium));
+    box-shadow: 0 0 5px 1px rgba(255, 1, 99, var(--opacity-glow-weak));
+  }
+  50% {
+    border-color: rgba(255, 1, 99, var(--opacity-glow-strong));
+    box-shadow: 0 0 8px 2px rgba(255, 1, 99, var(--opacity-glow-medium));
+  }
+  75% {
+    border-color: rgba(255, 1, 99, var(--opacity-glow-medium));
+    box-shadow: 0 0 5px 1px rgba(255, 1, 99, var(--opacity-glow-weak));
+  }
+  100% {
+    border-color: rgba(255, 255, 255, var(--opacity-border-light));
+    box-shadow: 0 0 0 0 rgba(255, 1, 99, var(--opacity-glow));
+  }
+}
+
+@keyframes rotateCircle {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Circle Button Component */
+.circle-button {
+  position: relative;
+  display: inline-block;
+}
+
+.circle-button.in-bord::before,
+.circle-button.in-bord::after {
+  content: '';
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, var(--opacity-border));
+  border-radius: 50%;
+}
+
+.circle-button.in-bord::before {
+  inset: var(--circle-border-outer);
+}
+
+.circle-button.in-bord::after {
+  inset: var(--circle-border-inner);
+}
+
+.rotate-circle {
+  width: var(--circle-size);
+  height: var(--circle-size);
+  animation: rotateCircle var(--animation-duration-slow) var(--animation-timing) infinite;
+  transition: transform 0.3s ease;
+}
+
+.circle-button .rotate-circle svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--color-white);
+}
+
+.circle-button .rotate-circle svg text {
+  fill: var(--color-white);
+  font-size: var(--font-size-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.circle-button .rotate-circle svg text textPath {
+  fill: var(--color-white);
+  font-size: var(--font-size-text-large);
+  font-weight: var(--font-weight-semibold);
+}
+
+.circle-button .arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(var(--arrow-offset), var(--arrow-offset));
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.circle-button .arrow svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.circle-button .icon,
+.circle-button .in-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.circle-button.no-animate .rotate-circle {
+  animation: none;
+}
+
+.hover-anim {
+  transition: transform 0.3s ease-in-out;
+}
+
+.hover-anim:hover {
+  transform: scale(1.1);
+}

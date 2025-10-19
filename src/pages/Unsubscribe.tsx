@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import AnimatedButton from '../components/AnimatedButton.js';
+import { CloseIcon } from '../components/Icons.js';
+import { H4, H6, Paragraph, TextSm } from '../components/Typography.js';
 import type { ApiResponse, UnsubscribeReason, UnsubscribeRequest } from '../types/index.js';
 import './index.css';
 
@@ -16,10 +19,7 @@ function UnsubscribePage() {
   const [listId, setListId] = useState('');
   const [reason, setReason] = useState<UnsubscribeReason | ''>('');
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [isSuccess, setIsSuccess] = useState(false);
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
-  const [isUnsubscribed, setIsUnsubscribed] = useState(false);
 
   useEffect(() => {
     let search = window.location.search;
@@ -46,20 +46,19 @@ function UnsubscribePage() {
     }
 
     if (emailParam && listIdParam) {
-      handleInitialUnsubscribeWithParams(emailParam, listIdParam);
+      handleInitialUnsubscribe(emailParam, listIdParam);
     } else {
       console.error('Missing required parameters:', { emailParam, listIdParam });
     }
   }, []);
 
-  const handleInitialUnsubscribeWithParams = async (emailParam: string, listIdParam: string) => {
+  const handleInitialUnsubscribe = async (emailParam: string, listIdParam: string) => {
     if (!emailParam || !listIdParam) {
       console.error('Missing email or listId:', { emailParam, listIdParam });
       return;
     }
 
     setIsLoading(true);
-    setMessage('');
 
     try {
       const requestData: UnsubscribeRequest = {
@@ -78,27 +77,20 @@ function UnsubscribePage() {
 
       const data: ApiResponse = await response.json();
 
-      if (data.success) {
-        setIsUnsubscribed(true);
-        setMessage('You have been unsubscribed from our newsletter.');
-      } else {
-        setIsSuccess(false);
-        setMessage(data.message);
+      if (!data.success) {
+        console.error('Unsubscribe failed:', data.message);
       }
     } catch (error) {
-      setIsSuccess(false);
-      setMessage('An error occurred. Please try again.');
       console.error('Unsubscribe error:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleReasonSubmit = async (unsubscribeReason: UnsubscribeReason) => {
+  const handleFeedbackSubmit = async (unsubscribeReason: UnsubscribeReason) => {
     if (!email || !unsubscribeReason) return;
 
     setIsLoading(true);
-    setMessage('');
 
     try {
       const requestData = {
@@ -117,17 +109,12 @@ function UnsubscribePage() {
       const data: ApiResponse = await response.json();
 
       if (data.success) {
-        setIsSuccess(true);
-        setMessage('Thank you for your feedback!');
         setFeedbackSubmitted(true);
       } else {
-        setIsSuccess(false);
-        setMessage(data.message);
+        console.error('Feedback submission failed:', data.message);
       }
     } catch (error) {
-      setIsSuccess(false);
-      setMessage('An error occurred. Please try again.');
-      console.error('Update reason error:', error);
+      console.error('Feedback submission error:', error);
     } finally {
       setIsLoading(false);
     }
@@ -136,136 +123,110 @@ function UnsubscribePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reason) return;
-    await handleReasonSubmit(reason as UnsubscribeReason);
+    await handleFeedbackSubmit(reason as UnsubscribeReason);
   };
 
   return (
-    <div className='min-h-screen bg-gray-900 flex items-center justify-center px-4'>
-      <div className='max-w-2xl w-full bg-gray-800 rounded-lg shadow-xl p-8'>
-        <div className='text-center mb-8'>
-          <h1 className='text-3xl font-bold text-white mb-2'>We're sorry to see you go</h1>
-          <span className='text-2xl'>👋</span>
+    <div
+      className='min-h-screen flex items-center justify-center px-4 relative'
+      style={{ backgroundColor: 'var(--color-black)' }}
+    >
+      <button
+        onClick={() => (window.location.href = 'https://nerd-stud.io')}
+        className='absolute top-6 right-6 z-10 hover:rotate-180 transition-transform duration-300 cursor-pointer'
+      >
+        <CloseIcon />
+      </button>
+      <div className='max-w-5xl w-full overflow-y-auto overflow-x-hidden max-md:py-14'>
+        <div className='mb-8'>
+          <H4 className='text-white'>We're sorry to see you go 👋🏼</H4>
         </div>
 
-        {isLoading ? (
-          <div className='text-center'>
-            <div className='text-white text-lg'>Processing your request...</div>
-          </div>
-        ) : !isUnsubscribed ? (
-          <div className='text-center'>
-            <div className='text-white text-lg'>Loading...</div>
-          </div>
-        ) : !isSuccess ? (
-          <div className='space-y-6'>
-            <div className='bg-orange-100 border border-orange-300 rounded-lg p-4 mb-6'>
-              <p className='text-orange-800 text-sm mb-2'>
-                <strong>You've been unsubscribed</strong> from our emails.
-              </p>
-              <p className='text-orange-800 text-sm mb-2'>
-                We'll stop sending you updates, news, and insights from Nerd Studio.
-              </p>
-              <p className='text-orange-800 text-sm'>
-                If this was a mistake, you can resubscribe{' '}
-                <a
-                  href={`/resubscribe?email=${email}&listId=${listId}`}
-                  className='text-pink-600 font-medium underline'
-                >
-                  here
-                </a>
-                .
-              </p>
-              <p className='text-orange-800 text-sm mt-2'>
-                We only send occasional emails about design, development, and digital trends — no spam, ever.
-              </p>
+        <div className='md:pl-10 space-y-6'>
+          <Paragraph className='text-white mb-2'>
+            You've been <strong className='font-bold'>unsubscribed</strong> from our emails.
+          </Paragraph>
+          <Paragraph className='text-white mb-2'>
+            We'll stop sending you updates, news, and insights from Nerd Studio.
+          </Paragraph>
+          <Paragraph className='my-7 text-white'>
+            If this was a mistake, you can resubscribe{' '}
+            <a
+              href={`/resubscribe?email=${email}&listId=${listId}`}
+              className='font-medium underline'
+              style={{ color: 'var(--color-primary)' }}
+            >
+              here
+            </a>
+            .
+          </Paragraph>
+          <Paragraph className='text-white mt-2'>
+            We only send occasional emails about design, development, and digital trends — no spam, ever.
+          </Paragraph>
+
+          <hr className='my-5 border-white/30' />
+
+          {feedbackSubmitted ? (
+            <div className='text-center'>
+              <H6 className='text-white'>Thank you for your feedback!</H6>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit}>
+              <div className='flex items-center gap-5 md:gap-20 flex-col md:flex-row'>
+                <div>
+                  <Paragraph className='text-white mb-4 text-left'>
+                    Could you tell us why you're unsubscribing?
+                  </Paragraph>
+                  <div className='space-y-2 w-fit'>
+                    {UNSUBSCRIBE_REASONS.map((reasonOption, index) => (
+                      <label key={index} className='group flex items-center space-x-6 cursor-pointer py-1'>
+                        <div className='w-5 min-w-5 h-5 min-h-5 border border-white/30 rounded flex items-center justify-center group-hover:border-[var(--color-primary)]'>
+                          {reason === reasonOption && <span>✅</span>}
+                        </div>
+                        <H6 className='text-white text-left'>{reasonOption}</H6>
+                        <input
+                          type='radio'
+                          name='reason'
+                          value={reasonOption}
+                          checked={reason === reasonOption}
+                          onChange={(e) => setReason(e.target.value as UnsubscribeReason)}
+                          className='hidden'
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
 
-            <form onSubmit={handleSubmit} className='space-y-6'>
-              <div>
-                <label htmlFor='email' className='block text-sm font-medium text-gray-300 mb-2'>
-                  Email Address
-                </label>
-                <input
-                  type='email'
-                  id='email'
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder='your@email.com'
-                  required
-                  className='w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white placeholder-gray-400 focus:border-white focus:outline-none'
-                />
-              </div>
-
-              <div>
-                <label className='block text-sm font-medium text-gray-300 mb-3'>
-                  Could you tell us why you're unsubscribing?
-                </label>
-                <div className='space-y-2'>
-                  {UNSUBSCRIBE_REASONS.map((reasonOption, index) => (
-                    <label key={index} className='flex items-center space-x-3 cursor-pointer'>
-                      <input
-                        type='radio'
-                        name='reason'
-                        value={reasonOption}
-                        checked={reason === reasonOption}
-                        onChange={(e) => setReason(e.target.value as UnsubscribeReason)}
-                        className='w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 focus:ring-blue-500'
-                      />
-                      <span className='text-gray-300 text-sm'>{reasonOption}</span>
-                    </label>
-                  ))}
+                <div className='flex-shrink-0'>
+                  {isLoading ? (
+                    <div className='text-center'>
+                      <H6 className='text-white'>Submitting your feedback...</H6>
+                    </div>
+                  ) : (
+                    <AnimatedButton
+                      type='submit'
+                      label='SUBMIT - FEEDBACK - '
+                      disabled={isLoading || !reason}
+                      isLoading={isLoading}
+                    />
+                  )}
                 </div>
               </div>
 
               {listId && <input type='hidden' name='listId' value={listId} />}
-
-              <div className='flex justify-center'>
-                <button
-                  type='submit'
-                  disabled={isLoading || !reason}
-                  className='bg-blue-600 text-white px-8 py-3 rounded-full font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center space-x-2'
-                >
-                  <span>SUBMIT FEEDBACK</span>
-                  <span>↗</span>
-                </button>
-              </div>
-
-              {message && (
-                <div className={`text-sm text-center ${isSuccess ? 'text-green-400' : 'text-red-400'}`}>{message}</div>
-              )}
             </form>
-          </div>
-        ) : (
-          <div className='text-center space-y-6'>
-            <div className='bg-orange-100 border border-orange-300 rounded-lg p-4 mb-6'>
-              <p className='text-orange-800 text-sm mb-2'>
-                <strong>You've been unsubscribed</strong> from our emails.
-              </p>
-              <p className='text-orange-800 text-sm mb-2'>
-                We'll stop sending you updates, news, and insights from Nerd Studio.
-              </p>
-              <p className='text-orange-800 text-sm'>
-                If this was a mistake, you can resubscribe <span className='text-pink-600 font-medium'>here</span>.
-              </p>
-              <p className='text-orange-800 text-sm mt-2'>
-                We only send occasional emails about design, development, and digital trends — no spam, ever.
-              </p>
-            </div>
+          )}
+        </div>
 
-            {feedbackSubmitted && (
-              <div className='text-center'>
-                <div className='text-green-400 text-lg font-medium mb-4'>Thank you for submitting your feedback!</div>
-              </div>
-            )}
-
-            <div className='text-right text-sm text-gray-400'>
-              <p>Need help or have questions?</p>
-              <p className='flex items-center justify-end space-x-1'>
-                <span>✉️</span>
-                <span>vamos@nerd-stud.io</span>
-              </p>
-            </div>
-          </div>
-        )}
+        <div className='mt-5 w-fit text-right ml-auto'>
+          <TextSm className='text-white'>Need help or have questions?</TextSm>
+          <a href='mailto:vamos@nerd-stud.io' className='group inline-block transition-colors duration-300 '>
+            <TextSm className='text-white group-hover:text-[var(--color-primary)] flex items-center justify-end space-x-1'>
+              <span>📩</span>
+              <span className='underline'>vamos@nerd-stud.io</span>
+            </TextSm>
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -283,8 +244,10 @@ function start() {
   root.render(<UnsubscribePage />);
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', start);
-} else {
-  start();
+if (!root) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
 }
