@@ -6,14 +6,13 @@ import subscribePage from './subscribe.html';
 import type { ApiResponse, SubscribeRequest, UnsubscribeReason, UnsubscribeRequest } from './types/index.js';
 import unsubscribePage from './unsubscribe.html';
 
-const CLICKUP_TEAM_ID = process.env.CLICKUP_TEAM_ID;
 const CLICKUP_LEADS_LIST_ID = process.env.CLICKUP_LEADS_LIST_ID;
 
-if (!CLICKUP_TEAM_ID || !CLICKUP_LEADS_LIST_ID) {
-  throw new Error('CLICKUP_TEAM_ID and CLICKUP_LEADS_LIST_ID environment variables are required');
+if (!CLICKUP_LEADS_LIST_ID) {
+  throw new Error('CLICKUP_LEADS_LIST_ID environment variable is required');
 }
 
-const clickUpService = createClickUpService(CLICKUP_TEAM_ID, CLICKUP_LEADS_LIST_ID);
+const clickUpService = createClickUpService(CLICKUP_LEADS_LIST_ID);
 
 const server = serve({
   port: parseInt(process.env.PORT || '3000'),
@@ -58,9 +57,10 @@ const server = serve({
             );
           }
 
-          await clickUpService.subscribeLead(email);
-
-          await activeCampaignService.subscribeContact(email, listId);
+          await Promise.all([
+            clickUpService.subscribeLead(email),
+            activeCampaignService.subscribeContact(email, listId),
+          ]);
 
           return Response.json({
             success: true,
@@ -106,9 +106,10 @@ const server = serve({
             );
           }
 
-          await clickUpService.unsubscribeLead(email, reason);
-
-          await activeCampaignService.unsubscribeContact(email, listId);
+          await Promise.all([
+            clickUpService.unsubscribeLead(email, reason),
+            activeCampaignService.unsubscribeContact(email, listId),
+          ]);
 
           return Response.json({
             success: true,

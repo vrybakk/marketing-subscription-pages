@@ -1,5 +1,6 @@
 import type { ClickUpCreateTaskRequest, ClickUpCustomField, ClickUpTask } from '../types/index.js';
 import { CLICKUP_FIELD_NAMES, CLICKUP_SUBSCRIPTION_VALUES, CLICKUP_UNSUBSCRIBE_REASONS } from '../types/index.js';
+import { fetchWithTimeout } from '../utils/fetch.js';
 
 interface ClickUpField {
   id: string;
@@ -24,11 +25,9 @@ const findCustomField = (fields: ClickUpCustomField[], fieldName: string): Click
 };
 
 export class ClickUpService {
-  private teamId: string;
   private leadsListId: string;
 
-  constructor(teamId: string, leadsListId: string) {
-    this.teamId = teamId;
+  constructor(leadsListId: string) {
     this.leadsListId = leadsListId;
   }
 
@@ -37,7 +36,7 @@ export class ClickUpService {
    */
   async findLeadByEmail(email: string): Promise<ClickUpTask | null> {
     try {
-      const response = await fetch(`${CLICKUP_API_BASE}/list/${this.leadsListId}/task?include_closed=true`, {
+      const response = await fetchWithTimeout(`${CLICKUP_API_BASE}/list/${this.leadsListId}/task?include_closed=true`, {
         headers: getHeaders(),
       });
 
@@ -71,7 +70,7 @@ export class ClickUpService {
    */
   async createLead(email: string, additionalData: Partial<ClickUpCreateTaskRequest> = {}): Promise<ClickUpTask> {
     try {
-      const fieldsResponse = await fetch(`${CLICKUP_API_BASE}/list/${this.leadsListId}/field`, {
+      const fieldsResponse = await fetchWithTimeout(`${CLICKUP_API_BASE}/list/${this.leadsListId}/field`, {
         headers: getHeaders(),
       });
 
@@ -108,7 +107,7 @@ export class ClickUpService {
         ...additionalData,
       };
 
-      const response = await fetch(`${CLICKUP_API_BASE}/list/${this.leadsListId}/task`, {
+      const response = await fetchWithTimeout(`${CLICKUP_API_BASE}/list/${this.leadsListId}/task`, {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(taskData),
@@ -141,7 +140,7 @@ export class ClickUpService {
       // If no custom fields exist, get them from the list
       let availableFields = currentTask.custom_fields || [];
       if (availableFields.length === 0) {
-        const listResponse = await fetch(`${CLICKUP_API_BASE}/list/${this.leadsListId}`, {
+        const listResponse = await fetchWithTimeout(`${CLICKUP_API_BASE}/list/${this.leadsListId}`, {
           headers: getHeaders(),
         });
         if (listResponse.ok) {
@@ -173,7 +172,7 @@ export class ClickUpService {
           value: customField.value,
         };
 
-        const response = await fetch(`${CLICKUP_API_BASE}/task/${leadId}/field/${customField.id}`, {
+        const response = await fetchWithTimeout(`${CLICKUP_API_BASE}/task/${leadId}/field/${customField.id}`, {
           method: 'POST',
           headers: getHeaders(),
           body: JSON.stringify(fieldUpdateData),
@@ -203,7 +202,7 @@ export class ClickUpService {
    */
   private async getTask(taskId: string): Promise<ClickUpTask | null> {
     try {
-      const response = await fetch(`${CLICKUP_API_BASE}/task/${taskId}`, {
+      const response = await fetchWithTimeout(`${CLICKUP_API_BASE}/task/${taskId}`, {
         headers: getHeaders(),
       });
 
@@ -286,6 +285,6 @@ export class ClickUpService {
   }
 }
 
-export const createClickUpService = (teamId: string, leadsListId: string) => {
-  return new ClickUpService(teamId, leadsListId);
+export const createClickUpService = (leadsListId: string) => {
+  return new ClickUpService(leadsListId);
 };

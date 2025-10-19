@@ -3,6 +3,7 @@ import type {
   ActiveCampaignContactSyncRequest,
   ActiveCampaignListAssociationRequest,
 } from '../types/index.js';
+import { fetchWithTimeout } from '../utils/fetch.js';
 
 const ACTIVECAMPAIGN_API_URL = process.env.ACTIVECAMPAIGN_API_URL;
 const ACTIVECAMPAIGN_API_KEY = process.env.ACTIVECAMPAIGN_API_KEY;
@@ -28,7 +29,7 @@ export class ActiveCampaignService {
    */
   async findContactByEmail(email: string): Promise<ActiveCampaignContact | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/3/contacts?email=${encodeURIComponent(email)}`, {
+      const response = await fetchWithTimeout(`${this.baseUrl}/api/3/contacts?email=${encodeURIComponent(email)}`, {
         headers: getHeaders(),
       });
 
@@ -57,7 +58,7 @@ export class ActiveCampaignService {
         },
       };
 
-      const response = await fetch(`${this.baseUrl}/api/3/contact/sync`, {
+      const response = await fetchWithTimeout(`${this.baseUrl}/api/3/contact/sync`, {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(contactData),
@@ -88,7 +89,7 @@ export class ActiveCampaignService {
         },
       };
 
-      const response = await fetch(`${this.baseUrl}/api/3/contactLists`, {
+      const response = await fetchWithTimeout(`${this.baseUrl}/api/3/contactLists`, {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(listData),
@@ -132,7 +133,7 @@ export class ActiveCampaignService {
         },
       };
 
-      const response = await fetch(`${this.baseUrl}/api/3/contactLists/${listAssociation.id}`, {
+      const response = await fetchWithTimeout(`${this.baseUrl}/api/3/contactLists/${listAssociation.id}`, {
         method: 'PUT',
         headers: getHeaders(),
         body: JSON.stringify(listData),
@@ -152,7 +153,7 @@ export class ActiveCampaignService {
    */
   private async getContact(contactId: string): Promise<ActiveCampaignContact | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/3/contacts/${contactId}?include=contactLists`, {
+      const response = await fetchWithTimeout(`${this.baseUrl}/api/3/contacts/${contactId}?include=contactLists`, {
         headers: getHeaders(),
       });
 

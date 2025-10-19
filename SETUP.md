@@ -16,7 +16,6 @@ Create a `.env` file in the project root with the following variables:
 ```env
 # ClickUp API Configuration
 CLICKUP_PERSONAL_API_TOKEN=your_clickup_token_here
-CLICKUP_TEAM_ID=your_team_id
 CLICKUP_LEADS_LIST_ID=your_leads_list_id
 
 # ActiveCampaign API Configuration
