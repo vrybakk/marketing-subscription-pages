@@ -5,6 +5,7 @@ import { createClickUpService } from './services/clickup.js';
 import subscribePage from './subscribe.html';
 import type { ApiResponse, SubscribeRequest, UnsubscribeReason, UnsubscribeRequest } from './types/index.js';
 import unsubscribePage from './unsubscribe.html';
+import { handleMultipleServices } from './utils/service-handler.js';
 
 const CLICKUP_LEADS_LIST_ID = process.env.CLICKUP_LEADS_LIST_ID;
 
@@ -57,15 +58,12 @@ const server = serve({
             );
           }
 
-          await Promise.all([
-            clickUpService.subscribeLead(email),
-            activeCampaignService.subscribeContact(email, listId),
-          ]);
+          const result = await handleMultipleServices(
+            [clickUpService.subscribeLead(email), activeCampaignService.subscribeContact(email, listId)],
+            'Successfully subscribed to newsletter'
+          );
 
-          return Response.json({
-            success: true,
-            message: 'Successfully subscribed to newsletter',
-          } as ApiResponse);
+          return Response.json(result as ApiResponse);
         } catch (error) {
           console.error('Subscribe error:', error);
           return Response.json(
@@ -106,15 +104,12 @@ const server = serve({
             );
           }
 
-          await Promise.all([
-            clickUpService.unsubscribeLead(email, reason),
-            activeCampaignService.unsubscribeContact(email, listId),
-          ]);
+          const result = await handleMultipleServices(
+            [clickUpService.unsubscribeLead(email, reason), activeCampaignService.unsubscribeContact(email, listId)],
+            'Successfully unsubscribed from newsletter'
+          );
 
-          return Response.json({
-            success: true,
-            message: 'Successfully unsubscribed from newsletter',
-          } as ApiResponse);
+          return Response.json(result as ApiResponse);
         } catch (error) {
           console.error('Unsubscribe error:', error);
           return Response.json(

@@ -96,7 +96,7 @@ export class ActiveCampaignService {
       });
 
       if (!response.ok) {
-        if (response.status === 422) {
+        if (response.status === 422 || response.status === 500) {
           console.log('Contact already in list or other validation error');
           return;
         }
