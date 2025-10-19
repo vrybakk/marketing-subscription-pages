@@ -11,7 +11,6 @@ function SubscribePage() {
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
-    // Get URL parameters
     const urlParams = new URLSearchParams(window.location.search);
     const emailParam = urlParams.get('email');
     const listIdParam = urlParams.get('listId');
@@ -56,7 +55,7 @@ function SubscribePage() {
       if (data.success) {
         setIsSuccess(true);
         setMessage(data.message);
-        setEmail(''); // Clear form on success
+        setEmail('');
       } else {
         setIsSuccess(false);
         setMessage(data.message);

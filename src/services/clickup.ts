@@ -14,13 +14,11 @@ if (!CLICKUP_TOKEN) {
   throw new Error('CLICKUP_PERSONAL_API_TOKEN environment variable is required');
 }
 
-// ClickUp API headers
 const getHeaders = () => ({
   'Authorization': CLICKUP_TOKEN,
   'Content-Type': 'application/json',
 });
 
-// Helper function to find custom field by name
 const findCustomField = (fields: ClickUpCustomField[], fieldName: string): ClickUpCustomField | undefined => {
   return fields.find((field) => field.name === fieldName);
 };
@@ -39,7 +37,6 @@ export class ClickUpService {
    */
   async findLeadByEmail(email: string): Promise<ClickUpTask | null> {
     try {
-      // First, get all tasks from the specific list
       const response = await fetch(`${CLICKUP_API_BASE}/list/${this.leadsListId}/task?include_closed=true`, {
         headers: getHeaders(),
       });
@@ -52,7 +49,6 @@ export class ClickUpService {
       const data = await response.json();
       const tasks = data.tasks || [];
 
-      // Find task with matching email in custom fields
       for (const task of tasks) {
         if (task.custom_fields) {
           const emailField =
@@ -75,7 +71,6 @@ export class ClickUpService {
    */
   async createLead(email: string, additionalData: Partial<ClickUpCreateTaskRequest> = {}): Promise<ClickUpTask> {
     try {
-      // Get custom fields from the list
       const fieldsResponse = await fetch(`${CLICKUP_API_BASE}/list/${this.leadsListId}/field`, {
         headers: getHeaders(),
       });
@@ -86,7 +81,6 @@ export class ClickUpService {
 
       const fieldsData = await fieldsResponse.json();
 
-      // Look for email field with various possible names
       const emailField = fieldsData.fields?.find(
         (field: ClickUpField) =>
           field.name === 'Email' ||
@@ -139,7 +133,6 @@ export class ClickUpService {
     fields: Record<string, string | number | boolean | null>
   ): Promise<ClickUpTask> {
     try {
-      // First, get the current task to get field IDs
       const currentTask = await this.getTask(leadId);
       if (!currentTask) {
         throw new Error('Task not found');
@@ -175,7 +168,6 @@ export class ClickUpService {
         throw new Error('No matching custom fields found to update');
       }
 
-      // Update each field individually using the field update endpoint
       for (const customField of customFields) {
         const fieldUpdateData = {
           value: customField.value,
@@ -195,7 +187,6 @@ export class ClickUpService {
         }
       }
 
-      // Return the updated task
       const updatedTask = await this.getTask(leadId);
       if (!updatedTask) {
         throw new Error('Failed to retrieve updated task');
@@ -240,11 +231,11 @@ export class ClickUpService {
       try {
         lead = await this.findLeadByEmail(email);
       } catch (searchError) {
-        // If search fails, we'll create a new lead
+        // !IMPORTANT: If search fails, we'll create a new lead
       }
 
       if (!lead) {
-        // Create new lead if doesn't exist
+        // !IMPORTANT: Create new lead if doesn't exist
         lead = await this.createLead(email);
       }
 
@@ -272,11 +263,11 @@ export class ClickUpService {
       try {
         lead = await this.findLeadByEmail(email);
       } catch (searchError) {
-        // If search fails, we'll create a new lead
+        // !IMPORTANT: If search fails, we'll create a new lead
       }
 
       if (!lead) {
-        // Create new lead if doesn't exist
+        // !IMPORTANT: Create new lead if doesn't exist
         lead = await this.createLead(email);
       }
 
@@ -295,7 +286,6 @@ export class ClickUpService {
   }
 }
 
-// Export a default instance (you'll need to provide teamId and leadsListId)
 export const createClickUpService = (teamId: string, leadsListId: string) => {
   return new ClickUpService(teamId, leadsListId);
 };

@@ -154,7 +154,7 @@ const server = serve({
             );
           }
 
-          // Only update the reason in ClickUp, don't re-process ActiveCampaign
+          // !Important: Only update the reason in ClickUp, don't re-process ActiveCampaign
           await clickUpService.unsubscribeLead(email, reason as UnsubscribeReason);
 
           return Response.json({
@@ -183,10 +183,7 @@ const server = serve({
   },
 
   development: process.env.NODE_ENV !== 'production' && {
-    // Enable browser hot reloading in development
     hmr: true,
-
-    // Echo console logs from the browser to the server
     console: true,
   },
 });

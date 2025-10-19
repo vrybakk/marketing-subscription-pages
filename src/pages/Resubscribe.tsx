@@ -11,10 +11,8 @@ function ResubscribePage() {
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
-    // Get URL parameters
     let search = window.location.search;
 
-    // Fix malformed URLs like ?listId=4?email=test@test.com
     if (search.includes('?') && search.indexOf('?', 1) !== -1) {
       search = search.replace(/(\?[^?]*)\?/, '$1&');
     }
@@ -36,7 +34,6 @@ function ResubscribePage() {
       setListId(listIdParam);
     }
 
-    // Auto-resubscribe immediately when page loads
     if (emailParam && listIdParam) {
       handleResubscribeWithParams(emailParam, listIdParam);
     } else {

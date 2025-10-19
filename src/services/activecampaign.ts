@@ -11,7 +11,6 @@ if (!ACTIVECAMPAIGN_API_URL || !ACTIVECAMPAIGN_API_KEY) {
   throw new Error('ACTIVECAMPAIGN_API_URL and ACTIVECAMPAIGN_API_KEY environment variables are required');
 }
 
-// ActiveCampaign API headers
 const getHeaders = () => ({
   'Api-Token': ACTIVECAMPAIGN_API_KEY,
   'Content-Type': 'application/json',
@@ -96,7 +95,6 @@ export class ActiveCampaignService {
       });
 
       if (!response.ok) {
-        // If contact is already in the list, that's okay
         if (response.status === 422) {
           console.log('Contact already in list or other validation error');
           return;
@@ -114,14 +112,11 @@ export class ActiveCampaignService {
    */
   async removeContactFromList(contactId: string, listId: string): Promise<void> {
     try {
-      // First, get the contact's current list associations
       const contact = await this.getContact(contactId);
       if (!contact) {
         throw new Error('Contact not found');
       }
 
-      // Find the specific list association by matching the list ID
-      // The API response structure might have different field names
       const listAssociation = contact.lists?.find((list) => list.list === listId || list.id === listId);
 
       if (!listAssociation) {
@@ -129,7 +124,6 @@ export class ActiveCampaignService {
         return;
       }
 
-      // Update the list association to unsubscribed using the contactList ID
       const listData: ActiveCampaignListAssociationRequest = {
         contactList: {
           list: listId,
@@ -172,7 +166,6 @@ export class ActiveCampaignService {
       const data = await response.json();
       const contact = data.contact;
 
-      // Include contactLists in the contact object for easier access
       if (data.contactLists) {
         contact.lists = data.contactLists;
       }
@@ -194,14 +187,12 @@ export class ActiveCampaignService {
     lastName?: string
   ): Promise<ActiveCampaignContact> {
     try {
-      // Find or create contact
       let contact = await this.findContactByEmail(email);
 
       if (!contact) {
         contact = await this.createOrUpdateContact(email, firstName, lastName);
       }
 
-      // Add contact to the specified list
       await this.addContactToList(contact.id, listId);
 
       return contact;
@@ -216,7 +207,6 @@ export class ActiveCampaignService {
    */
   async unsubscribeContact(email: string, listId: string): Promise<ActiveCampaignContact | null> {
     try {
-      // Find contact
       const contact = await this.findContactByEmail(email);
 
       if (!contact) {
@@ -224,7 +214,6 @@ export class ActiveCampaignService {
         return null;
       }
 
-      // Remove contact from the specified list
       await this.removeContactFromList(contact.id, listId);
 
       return contact;
@@ -235,5 +224,4 @@ export class ActiveCampaignService {
   }
 }
 
-// Export a default instance
 export const activeCampaignService = new ActiveCampaignService();

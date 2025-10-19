@@ -22,10 +22,8 @@ function UnsubscribePage() {
   const [isUnsubscribed, setIsUnsubscribed] = useState(false);
 
   useEffect(() => {
-    // Get URL parameters
     let search = window.location.search;
 
-    // Fix malformed URLs like ?listId=4?email=test@test.com
     if (search.includes('?') && search.indexOf('?', 1) !== -1) {
       search = search.replace(/(\?[^?]*)\?/, '$1&');
     }
@@ -47,7 +45,6 @@ function UnsubscribePage() {
       setListId(listIdParam);
     }
 
-    // Auto-unsubscribe immediately when page loads (without reason)
     if (emailParam && listIdParam) {
       handleInitialUnsubscribeWithParams(emailParam, listIdParam);
     } else {
