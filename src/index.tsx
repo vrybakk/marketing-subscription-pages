@@ -1,16 +1,21 @@
 import { serve } from 'bun';
 import resubscribePage from './resubscribe.html';
-import { activeCampaignService } from './services/activecampaign.js';
-import { createClickUpService } from './services/clickup.js';
+import { activeCampaignService } from './services/activecampaign';
+import { createClickUpService } from './services/clickup';
 import subscribePage from './subscribe.html';
-import type { ApiResponse, SubscribeRequest, UnsubscribeReason, UnsubscribeRequest } from './types/index.js';
+import type { ApiResponse, SubscribeRequest, UnsubscribeReason, UnsubscribeRequest } from './types';
 import unsubscribePage from './unsubscribe.html';
-import { handleMultipleServices } from './utils/service-handler.js';
+import { handleMultipleServices } from './utils/service-handler';
 
 const CLICKUP_LEADS_LIST_ID = process.env.CLICKUP_LEADS_LIST_ID;
+const MAIN_DOMAIN_URL = process.env.MAIN_DOMAIN_URL;
 
 if (!CLICKUP_LEADS_LIST_ID) {
   throw new Error('CLICKUP_LEADS_LIST_ID environment variable is required');
+}
+
+if (!MAIN_DOMAIN_URL) {
+  throw new Error('MAIN_DOMAIN_URL environment variable is required');
 }
 
 const clickUpService = createClickUpService(CLICKUP_LEADS_LIST_ID);
@@ -21,7 +26,7 @@ const server = serve({
     // Root redirect to main domain
     '/': {
       GET: () => {
-        return Response.redirect('https://nerd-stud.io', 301);
+        return Response.redirect(MAIN_DOMAIN_URL, 301);
       },
     },
 
@@ -173,7 +178,7 @@ const server = serve({
     // Redirect all other routes to main domain
     '/*': {
       GET: () => {
-        return Response.redirect('https://nerd-stud.io', 301);
+        return Response.redirect(MAIN_DOMAIN_URL, 301);
       },
     },
   },

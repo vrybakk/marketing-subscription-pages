@@ -44,8 +44,8 @@ function ResubscribePage() {
       setMessage('You have been successfully resubscribed to our newsletter!');
 
       setTimeout(() => {
-        window.location.href = 'https://nerd-stud.io';
-      }, 800000);
+        window.location.href = process.env.MAIN_DOMAIN_URL || '';
+      }, 8000);
     } else {
       setIsSuccess(false);
       setMessage(data.message || 'An error occurred. Please try again.');

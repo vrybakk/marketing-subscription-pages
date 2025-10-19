@@ -25,16 +25,20 @@ ACTIVECAMPAIGN_API_KEY=your_activecampaign_key_here
 # Server Configuration
 PORT=3000
 NODE_ENV=development
+
+# Main Domain URL (for redirects)
+MAIN_DOMAIN_URL=https://yourdomain.com
 ```
 
 ## ClickUp Setup
 
 1. Get your Personal API Token from ClickUp Settings → Apps → API
 2. Extract your Team ID and List ID from your ClickUp URL:
-   - URL: `https://app.clickup.com/2179724/v/l/22gmc-10692`
-   - Team ID: `2179724` (first number after `/app.clickup.com/`)
-   - List ID: `22gmc-10692` (value after `/v/l/`)
+   - URL: `https://app.clickup.com/YOUR_TEAM_ID/v/l/YOUR_LIST_ID`
+   - Team ID: `YOUR_TEAM_ID` (first number after `/app.clickup.com/`)
+   - List ID: `YOUR_LIST_ID` (value after `/v/l/`)
 3. Create the following custom fields in your Leads list:
+
    - **Email** (text field) - for storing email addresses
    - **Email Subscription** (dropdown) - with options: "Subscriber Newsletter", "Unsubscriber Newsletter"
    - **Unsubscribe at** (date field) - for unsubscribe timestamp

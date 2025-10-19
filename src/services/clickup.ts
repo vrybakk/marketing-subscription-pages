@@ -1,6 +1,6 @@
-import type { ClickUpCreateTaskRequest, ClickUpCustomField, ClickUpTask } from '../types/index.js';
-import { CLICKUP_FIELD_NAMES, CLICKUP_SUBSCRIPTION_VALUES, CLICKUP_UNSUBSCRIBE_REASONS } from '../types/index.js';
-import { fetchWithTimeout } from '../utils/fetch.js';
+import type { ClickUpCreateTaskRequest, ClickUpCustomField, ClickUpTask } from '../types/index';
+import { CLICKUP_FIELD_NAMES, CLICKUP_SUBSCRIPTION_VALUES, CLICKUP_UNSUBSCRIBE_REASONS } from '../types/index';
+import { fetchWithTimeout } from '../utils/fetch';
 
 const CLICKUP_API_BASE = 'https://api.clickup.com/api/v2';
 const CLICKUP_TOKEN = process.env.CLICKUP_PERSONAL_API_TOKEN;
@@ -185,10 +185,7 @@ export class ClickUpService {
             value,
           });
         } else {
-          console.warn(
-            `❌ Field not found: "${fieldName}". Available fields:`,
-            availableFields.map((f) => `"${f.name}"`)
-          );
+          console.warn(`Field not found: "${fieldName}"`);
         }
       }
 
@@ -196,59 +193,28 @@ export class ClickUpService {
         throw new Error('No matching custom fields found to update');
       }
 
-      try {
-        const batchUpdateData = {
-          custom_fields: customFields.map((field) => ({
-            id: field.id,
-            value: field.value,
-          })),
+      const updatePromises = customFields.map(async (customField) => {
+        const fieldUpdateData = {
+          value: customField.value,
         };
 
-        const batchResponse = await fetchWithTimeout(`${CLICKUP_API_BASE}/task/${leadId}`, {
-          method: 'PUT',
+        const response = await fetchWithTimeout(`${CLICKUP_API_BASE}/task/${leadId}/field/${customField.id}`, {
+          method: 'POST',
           headers: getHeaders(),
-          body: JSON.stringify(batchUpdateData),
+          body: JSON.stringify(fieldUpdateData),
         });
 
-        if (batchResponse.ok) {
-          const cachedTask = this.taskCache.get(leadId);
-          if (cachedTask) {
-            customFields.forEach((field) => {
-              const existingField = cachedTask.custom_fields?.find((f) => f.id === field.id);
-              if (existingField) {
-                existingField.value = field.value;
-              }
-            });
-          }
-        } else {
-          throw new Error(`Batch update failed: ${batchResponse.status}`);
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(
+            `Error updating field ${customField.name}: ${response.status} ${response.statusText} - ${errorText}`
+          );
         }
-      } catch (batchError) {
-        console.warn('Batch update failed, falling back to individual updates:', batchError);
 
-        const updatePromises = customFields.map(async (customField) => {
-          const fieldUpdateData = {
-            value: customField.value,
-          };
+        return customField;
+      });
 
-          const response = await fetchWithTimeout(`${CLICKUP_API_BASE}/task/${leadId}/field/${customField.id}`, {
-            method: 'POST',
-            headers: getHeaders(),
-            body: JSON.stringify(fieldUpdateData),
-          });
-
-          if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(
-              `Error updating field ${customField.name}: ${response.status} ${response.statusText} - ${errorText}`
-            );
-          }
-
-          return customField;
-        });
-
-        await Promise.all(updatePromises);
-      }
+      await Promise.all(updatePromises);
 
       const cachedTask = this.taskCache.get(leadId);
       if (!cachedTask) {
@@ -289,7 +255,7 @@ export class ClickUpService {
 
       const fields = {
         [CLICKUP_FIELD_NAMES.EMAIL_SUBSCRIPTION]: CLICKUP_SUBSCRIPTION_VALUES.SUBSCRIBER,
-        [CLICKUP_FIELD_NAMES.SUBSCRIBED_AT]: Date.now().toString(),
+        [CLICKUP_FIELD_NAMES.SUBSCRIBED_AT]: Math.floor(Date.now() / 1000) * 1000,
         [CLICKUP_FIELD_NAMES.UNSUBSCRIBE_AT]: null,
         [CLICKUP_FIELD_NAMES.UNSUBSCRIBE_REASON]: null,
       };

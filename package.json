@@ -1,8 +1,17 @@
 {
-  "name": "bun-react-template",
+  "name": "marketing-subscription-pages",
   "version": "0.1.0",
+  "description": "Secure subscription management system with ClickUp and ActiveCampaign integrations",
   "private": true,
   "type": "module",
+  "author": {
+    "name": "vrybakk",
+    "email": "need-you@vrybakk.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vrybakk/marketing-subscription-pages.git"
+  },
   "scripts": {
     "dev": "bun --hot src/index.tsx",
     "start": "NODE_ENV=production bun src/index.tsx",

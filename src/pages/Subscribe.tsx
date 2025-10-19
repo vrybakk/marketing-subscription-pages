@@ -46,7 +46,7 @@ function SubscribePage() {
       setMessage(data.message);
       setEmail('');
       setTimeout(() => {
-        window.location.href = 'https://nerd-stud.io';
+        window.location.href = process.env.MAIN_DOMAIN_URL || '';
       }, 10000);
     } else {
       setIsSuccess(false);

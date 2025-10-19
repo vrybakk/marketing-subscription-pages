@@ -2,8 +2,8 @@ import type {
   ActiveCampaignContact,
   ActiveCampaignContactSyncRequest,
   ActiveCampaignListAssociationRequest,
-} from '../types/index.js';
-import { fetchWithTimeout } from '../utils/fetch.js';
+} from '../types';
+import { fetchWithTimeout } from '../utils/fetch';
 
 const ACTIVECAMPAIGN_API_URL = process.env.ACTIVECAMPAIGN_API_URL;
 const ACTIVECAMPAIGN_API_KEY = process.env.ACTIVECAMPAIGN_API_KEY;
