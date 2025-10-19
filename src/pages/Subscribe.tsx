@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ArrowIcon, CloseIcon, SpinnerIcon } from '../components/Icons.js';
+import { H4, H5, H6, Paragraph, TextSm } from '../components/Typography.js';
 import type { ApiResponse, SubscribeRequest } from '../types/index.js';
 import './index.css';
 
@@ -56,6 +58,9 @@ function SubscribePage() {
         setIsSuccess(true);
         setMessage(data.message);
         setEmail('');
+        setTimeout(() => {
+          window.location.href = 'https://nerd-stud.io';
+        }, 10000);
       } else {
         setIsSuccess(false);
         setMessage(data.message);
@@ -70,76 +75,91 @@ function SubscribePage() {
   };
 
   return (
-    <div className='min-h-screen bg-gray-900 flex items-center justify-center px-4'>
-      <div className='max-w-md w-full bg-gray-800 rounded-lg shadow-xl p-8'>
-        <div className='text-center mb-8'>
-          <h1 className='text-3xl font-bold text-white mb-2'>Subscribe</h1>
-          <p className='text-gray-300'>to get smarter digital ideas.</p>
+    <div
+      className='min-h-screen flex items-center justify-center px-4 relative'
+      style={{ backgroundColor: 'var(--color-black)' }}
+    >
+      <button
+        onClick={() => (window.location.href = 'https://nerd-stud.io')}
+        className='absolute top-6 right-6 z-10 hover:rotate-180 transition-transform duration-300 cursor-pointer'
+      >
+        <CloseIcon />
+      </button>
+      <div className='max-w-5xl w-full overflow-y-auto overflow-x-hidden max-md:py-14'>
+        <div className='mb-8'>
+          <H4 className='text-white'>Subscribe to get smarter digital ideas.</H4>
         </div>
 
-        <div className='mb-6'>
-          <p className='text-gray-300 text-sm mb-2'>
-            We share what's working in digital today — insights, tools, and real project learnings.
-          </p>
-          <p className='text-gray-300 text-sm'>
-            As a subscriber, you'll also get access to limited-time offers, beta launches, and creative collaborations
-            from our studio.
-          </p>
-        </div>
-
-        {!isSuccess ? (
-          <form onSubmit={handleSubmit} className='space-y-6'>
-            <div>
-              <label htmlFor='email' className='block text-sm font-medium text-gray-300 mb-2'>
-                Newsletter
-              </label>
-              <div className='flex'>
-                <input
-                  type='email'
-                  id='email'
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder='example@mail.com'
-                  required
-                  className='flex-1 bg-transparent border-0 border-b-2 border-gray-600 text-white placeholder-gray-400 focus:border-white focus:outline-none py-2 px-0'
-                />
-                <button
-                  type='submit'
-                  disabled={isLoading}
-                  className='ml-4 bg-white text-gray-900 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
-                >
-                  {isLoading ? '...' : '→'}
-                </button>
-              </div>
-            </div>
-
-            {listId && <input type='hidden' name='listId' value={listId} />}
-
-            {message && <div className={`text-sm ${isSuccess ? 'text-green-400' : 'text-red-400'}`}>{message}</div>}
-          </form>
-        ) : (
-          <div className='text-center'>
-            <div className='text-green-400 text-lg font-medium mb-4'>Welcome to nerds community!</div>
-            <p className='text-gray-300 text-sm'>You've been successfully subscribed to our newsletter.</p>
+        <div className='md:pl-10 flex flex-col md:flex-row gap-10 items-center'>
+          <div className='w-3/5'>
+            <Paragraph className='text-white mb-7'>
+              We share what's working in digital today — insights, tools, and real project learnings.
+            </Paragraph>
+            <Paragraph className='text-white'>
+              As a subscriber, you'll also get access to limited-time offers, beta launches, and creative collaborations
+              from our studio.
+            </Paragraph>
           </div>
-        )}
+
+          {!isSuccess ? (
+            <form onSubmit={handleSubmit} className='pl-10 py-6 space-y-6 min-w-56 w-2/5'>
+              <div className='flex flex-col items-start gap-4'>
+                <H5 className='text-white text-left'>Newsletter</H5>
+                <div className='relative flex w-full'>
+                  <input
+                    type='email'
+                    id='email'
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder='example@mail.com'
+                    required
+                    className='flex-1 w-full bg-transparent border-0 border-b-2 border-white text-white placeholder-white/30 focus:border-[var(--color-primary)] focus:outline-none py-2 px-0  pr-10'
+                  />
+                  <div className='text-white absolute right-2.5 top-0 bottom-0 my-auto h-fit'>
+                    {isLoading ? (
+                      <SpinnerIcon width={18} height={18} className='animate-spin' />
+                    ) : (
+                      <button type='submit' className='cursor-pointer'>
+                        <ArrowIcon width={10} height={10} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {listId && <input type='hidden' name='listId' value={listId} />}
+
+              {message && <div className={`text-sm ${isSuccess ? 'text-green-400' : 'text-red-400'}`}>{message}</div>}
+            </form>
+          ) : (
+            <div className='text-left'>
+              <H6 className='text-white mb-2'>Welcome to nerds community!</H6>
+              <TextSm className='text-white mb-2'>You've been successfully subscribed to our newsletter.</TextSm>
+              <TextSm className='text-white'>Redirecting you to our website in a few seconds...</TextSm>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
+let root: ReturnType<typeof createRoot> | null = null;
+
 function start() {
   const container = document.getElementById('root');
   if (!container) return;
 
-  container.innerHTML = '';
-
-  const root = createRoot(container);
+  if (!root) {
+    root = createRoot(container);
+  }
   root.render(<SubscribePage />);
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', start);
-} else {
-  start();
+if (!root) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
 }

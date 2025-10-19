@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import AnimatedButton from '../components/AnimatedButton.js';
+import { CloseIcon } from '../components/Icons.js';
+import { H4, H5, H6, Paragraph, TextSm } from '../components/Typography.js';
 import type { ApiResponse } from '../types/index.js';
 import './index.css';
 
@@ -69,6 +72,10 @@ function ResubscribePage() {
       if (data.success) {
         setIsSuccess(true);
         setMessage('You have been successfully resubscribed to our newsletter!');
+
+        setTimeout(() => {
+          window.location.href = 'https://nerd-stud.io';
+        }, 800000);
       } else {
         setIsSuccess(false);
         setMessage(data.message || 'An error occurred. Please try again.');
@@ -88,81 +95,88 @@ function ResubscribePage() {
   };
 
   return (
-    <div className='min-h-screen bg-gray-900 flex items-center justify-center px-4'>
-      <div className='max-w-2xl w-full bg-gray-800 rounded-lg shadow-xl p-8'>
-        <div className='text-center mb-8'>
-          <h1 className='text-3xl font-bold text-white mb-2'>Welcome back!</h1>
-          <span className='text-2xl'>🎉</span>
+    <div
+      className='min-h-screen flex items-center justify-center px-4 relative'
+      style={{ backgroundColor: 'var(--color-black)' }}
+    >
+      <button
+        onClick={() => (window.location.href = 'https://nerd-stud.io')}
+        className='absolute top-6 right-6 z-10 hover:rotate-180 transition-transform duration-300 cursor-pointer'
+      >
+        <CloseIcon />
+      </button>
+      <div className='max-w-5xl w-full overflow-y-auto overflow-x-hidden max-md:py-14'>
+        <div className='mb-8'>
+          <H4 className='text-white'>Welcome back! 🎉</H4>
         </div>
 
-        {isLoading ? (
-          <div className='text-center'>
-            <div className='text-white text-lg'>Resubscribing you...</div>
-          </div>
-        ) : isSuccess ? (
-          <div className='text-center space-y-6'>
-            <div className='bg-green-100 border border-green-300 rounded-lg p-4 mb-6'>
-              <p className='text-green-800 text-sm mb-2'>
-                <strong>You're back on our list!</strong>
-              </p>
-              <p className='text-green-800 text-sm mb-2'>
-                You'll receive updates, news, and insights from Nerd Studio.
-              </p>
-              <p className='text-green-800 text-sm'>
-                We only send occasional emails about design, development, and digital trends — no spam, ever.
-              </p>
-            </div>
-
+        <div className='md:pl-10 space-y-6'>
+          {isLoading ? (
             <div className='text-center'>
-              <div className='text-green-400 text-lg font-medium mb-4'>Thank you for resubscribing!</div>
-              <p className='text-gray-300 text-sm mb-4'>You can expect to receive our next newsletter soon.</p>
+              <H6 className='text-white'>Resubscribing you...</H6>
             </div>
+          ) : isSuccess ? (
+            <div className='bg-green-900/20 border border-green-500/30 rounded-lg p-4 mb-6'>
+              <H5 className='text-white mb-4'>Thank you for resubscribing!</H5>
+              <Paragraph className='text-white text-sm mb-2'>
+                You can expect to receive our next newsletter soon.
+              </Paragraph>
+              <Paragraph className='text-white text-sm'>Redirecting you to our website in a few seconds...</Paragraph>
+            </div>
+          ) : (
+            <div className='space-y-6'>
+              <div className='bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6'>
+                <Paragraph className='text-white text-sm mb-2'>
+                  <strong>Something went wrong</strong>
+                </Paragraph>
+                <Paragraph className='text-white text-sm'>
+                  We couldn't resubscribe you at this time. Please try again later.
+                </Paragraph>
+              </div>
 
-            <div className='text-right text-sm text-gray-400'>
-              <p>Need help or have questions?</p>
-              <p className='flex items-center justify-end space-x-1'>
-                <span>✉️</span>
-                <span>vamos@nerd-stud.io</span>
-              </p>
+              <div className='text-center'>
+                <H6 className='text-white mb-4'>{message}</H6>
+                <AnimatedButton
+                  onClick={handleResubscribe}
+                  label='TRY - AGAIN - '
+                  disabled={isLoading}
+                  isLoading={isLoading}
+                />
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className='text-center space-y-6'>
-            <div className='bg-red-100 border border-red-300 rounded-lg p-4 mb-6'>
-              <p className='text-red-800 text-sm mb-2'>
-                <strong>Something went wrong</strong>
-              </p>
-              <p className='text-red-800 text-sm'>We couldn't resubscribe you at this time. Please try again later.</p>
-            </div>
+          )}
 
-            <div className='text-center'>
-              <div className='text-red-400 text-lg font-medium mb-4'>{message}</div>
-              <button
-                onClick={handleResubscribe}
-                className='bg-blue-600 text-white px-8 py-3 rounded-full font-medium hover:bg-blue-700 transition-colors'
-              >
-                Try Again
-              </button>
-            </div>
+          <div className='mt-5 w-fit text-right ml-auto'>
+            <TextSm className='text-white'>Need help or have questions?</TextSm>
+            <a href='mailto:vamos@nerd-stud.io' className='group inline-block transition-colors duration-300 '>
+              <TextSm className='text-white group-hover:text-[var(--color-primary)] flex items-center justify-end space-x-1'>
+                <span>📩</span>
+                <span className='underline'>vamos@nerd-stud.io</span>
+              </TextSm>
+            </a>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
 }
 
+let root: ReturnType<typeof createRoot> | null = null;
+
 function start() {
   const container = document.getElementById('root');
   if (!container) return;
 
-  container.innerHTML = '';
-
-  const root = createRoot(container);
+  if (!root) {
+    root = createRoot(container);
+  }
   root.render(<ResubscribePage />);
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', start);
-} else {
-  start();
+if (!root) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
 }
