@@ -3,7 +3,7 @@ import resubscribePage from './resubscribe.html';
 import { activeCampaignService } from './services/activecampaign.js';
 import { createClickUpService } from './services/clickup.js';
 import subscribePage from './subscribe.html';
-import type { ApiResponse, SubscribeRequest, UnsubscribeRequest } from './types/index.js';
+import type { ApiResponse, SubscribeRequest, UnsubscribeReason, UnsubscribeRequest } from './types/index.js';
 import unsubscribePage from './unsubscribe.html';
 
 const CLICKUP_TEAM_ID = process.env.CLICKUP_TEAM_ID;
@@ -120,6 +120,53 @@ const server = serve({
             {
               success: false,
               message: 'Failed to unsubscribe. Please try again.',
+            } as ApiResponse,
+            { status: 500 }
+          );
+        }
+      },
+    },
+
+    '/api/update-reason': {
+      async POST(req) {
+        try {
+          const body: { email: string; reason: string } = await req.json();
+          const { email, reason } = body;
+
+          if (!email || !reason) {
+            return Response.json(
+              {
+                success: false,
+                message: 'Email and reason are required',
+              } as ApiResponse,
+              { status: 400 }
+            );
+          }
+
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(email)) {
+            return Response.json(
+              {
+                success: false,
+                message: 'Invalid email format',
+              } as ApiResponse,
+              { status: 400 }
+            );
+          }
+
+          // Only update the reason in ClickUp, don't re-process ActiveCampaign
+          await clickUpService.unsubscribeLead(email, reason as UnsubscribeReason);
+
+          return Response.json({
+            success: true,
+            message: 'Feedback submitted successfully',
+          } as ApiResponse);
+        } catch (error) {
+          console.error('Update reason error:', error);
+          return Response.json(
+            {
+              success: false,
+              message: 'Failed to submit feedback. Please try again.',
             } as ApiResponse,
             { status: 500 }
           );

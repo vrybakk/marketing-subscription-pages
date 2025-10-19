@@ -38,8 +38,9 @@ export interface ActiveCampaignContact {
 
 export interface ActiveCampaignList {
   id: string;
-  name: string;
-  status: 'active' | 'unsubscribed';
+  list: string;
+  contact: string;
+  status: string;
 }
 
 export interface ActiveCampaignContactSyncRequest {
@@ -54,7 +55,7 @@ export interface ActiveCampaignListAssociationRequest {
   contactList: {
     list: string;
     contact: string;
-    status: 'active' | 'unsubscribed';
+    status: 1 | 2; // 1 = active, 2 = unsubscribed
   };
 }
 

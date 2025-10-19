@@ -97,29 +97,19 @@ function UnsubscribePage() {
     }
   };
 
-  const handleInitialUnsubscribe = async () => {
-    if (!email || !listId) {
-      console.error('Missing email or listId:', { email, listId });
-      return;
-    }
-
-    await handleInitialUnsubscribeWithParams(email, listId);
-  };
-
   const handleReasonSubmit = async (unsubscribeReason: UnsubscribeReason) => {
-    if (!email || !listId || !unsubscribeReason) return;
+    if (!email || !unsubscribeReason) return;
 
     setIsLoading(true);
     setMessage('');
 
     try {
-      const requestData: UnsubscribeRequest = {
+      const requestData = {
         email,
-        listId,
         reason: unsubscribeReason,
       };
 
-      const response = await fetch('/api/unsubscribe', {
+      const response = await fetch('/api/update-reason', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -140,7 +130,7 @@ function UnsubscribePage() {
     } catch (error) {
       setIsSuccess(false);
       setMessage('An error occurred. Please try again.');
-      console.error('Unsubscribe error:', error);
+      console.error('Update reason error:', error);
     } finally {
       setIsLoading(false);
     }

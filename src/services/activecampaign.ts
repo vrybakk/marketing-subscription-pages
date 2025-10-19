@@ -85,7 +85,7 @@ export class ActiveCampaignService {
         contactList: {
           list: listId,
           contact: contactId,
-          status: 'active',
+          status: 1, // 1 = active/confirmed
         },
       };
 
@@ -120,19 +120,21 @@ export class ActiveCampaignService {
         throw new Error('Contact not found');
       }
 
-      // Find the specific list association
-      const listAssociation = contact.lists?.find((list) => list.id === listId);
+      // Find the specific list association by matching the list ID
+      // The API response structure might have different field names
+      const listAssociation = contact.lists?.find((list) => list.list === listId || list.id === listId);
+
       if (!listAssociation) {
-        console.log('Contact not in specified list');
+        console.log('Contact not in specified list.');
         return;
       }
 
-      // Update the list association to unsubscribed
+      // Update the list association to unsubscribed using the contactList ID
       const listData: ActiveCampaignListAssociationRequest = {
         contactList: {
           list: listId,
           contact: contactId,
-          status: 'unsubscribed',
+          status: 2, // 2 = unsubscribed
         },
       };
 
@@ -168,7 +170,14 @@ export class ActiveCampaignService {
       }
 
       const data = await response.json();
-      return data.contact;
+      const contact = data.contact;
+
+      // Include contactLists in the contact object for easier access
+      if (data.contactLists) {
+        contact.lists = data.contactLists;
+      }
+
+      return contact;
     } catch (error) {
       console.error('Error getting contact:', error);
       throw error;
