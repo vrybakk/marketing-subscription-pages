@@ -1,6 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&display=swap');
 @import 'tailwindcss';
 
+@theme {
+  --color-black: #1d1d1d;
+  --color-white: #ffffff;
+  --color-primary: #ff0163;
+}
+
 :root {
   /* Design System Colors */
   --color-black: #1d1d1d;
@@ -195,4 +201,9 @@ body {
 
 .hover-anim:hover {
   transform: scale(1.1);
+}
+
+.dot-pattern {
+  background-image: radial-gradient(circle at 7.5px 7.5px, rgba(255, 255, 255, 0.3) 1px, transparent 1px);
+  background-size: 20px 20px;
 }

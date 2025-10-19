@@ -1,7 +1,7 @@
 import React from 'react';
 import { CloseIcon } from '../components/Icons';
 
-interface PageLayoutProps {
+interface PageLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   onClose?: () => void;
   className?: string;
@@ -13,15 +13,13 @@ const PageLayout = ({
     window.location.href = 'https://nerd-stud.io';
   },
   className = '',
+  ...props
 }: PageLayoutProps) => {
   return (
-    <div
-      className={`min-h-screen flex items-center justify-center px-4 relative ${className}`}
-      style={{ backgroundColor: 'var(--color-black)' }}
-    >
+    <div className={`min-h-screen bg-black flex items-center justify-center px-4 relative ${className}`} {...props}>
       <button
         onClick={onClose}
-        className='absolute top-6 right-6 z-10 hover:rotate-180 transition-transform duration-300 cursor-pointer'
+        className='absolute top-6 md:top-10 right-6 md:right-10 z-10 hover:rotate-180 transition-transform duration-300 cursor-pointer'
       >
         <CloseIcon />
       </button>

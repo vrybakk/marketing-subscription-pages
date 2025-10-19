@@ -27,7 +27,7 @@ const EmailInput = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         required
-        className='flex-1 w-full bg-transparent border-0 border-b-2 border-white text-white placeholder-white/30 focus:border-[var(--color-primary)] focus:outline-none py-2 px-0 pr-10'
+        className='flex-1 w-full bg-transparent border-0 border-b-2 border-white text-white placeholder-white/30 focus:border-primary focus:outline-none py-2 px-0 pr-10'
       />
       <div className='text-white absolute right-2.5 top-0 bottom-0 my-auto h-fit'>
         {isLoading ? (

@@ -55,7 +55,7 @@ function SubscribePage() {
   };
 
   return (
-    <PageLayout>
+    <PageLayout className='dot-pattern'>
       <div className='mb-8'>
         <H4 className='text-white'>Subscribe to get smarter digital ideas.</H4>
       </div>

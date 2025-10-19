@@ -97,8 +97,7 @@ function UnsubscribePage() {
           If this was a mistake, you can resubscribe{' '}
           <a
             href={`/resubscribe?email=${email}&listId=${listId}`}
-            className='font-medium underline'
-            style={{ color: 'var(--color-primary)' }}
+            className='font-medium underline text-primary'
           >
             here
           </a>
