@@ -57,15 +57,17 @@ function SubscribePage() {
   return (
     <PageLayout className='dot-pattern'>
       <div className='mb-8'>
-        <H4 className='text-white'>Subscribe to get smarter digital ideas.</H4>
+        <H4 className='text-white' delay={200}>
+          Subscribe to get smarter digital ideas.
+        </H4>
       </div>
 
       <div className='md:pl-10 flex flex-col md:flex-row gap-10 items-center'>
         <div className='w-3/5'>
-          <Paragraph className='text-white mb-7'>
+          <Paragraph className='text-white mb-7' delay={300}>
             We share what's working in digital today — insights, tools, and real project learnings.
           </Paragraph>
-          <Paragraph className='text-white'>
+          <Paragraph className='text-white' delay={400}>
             As a subscriber, you'll also get access to limited-time offers, beta launches, and creative collaborations
             from our studio.
           </Paragraph>
@@ -74,16 +76,22 @@ function SubscribePage() {
         {!isSuccess ? (
           <form onSubmit={handleSubmit} className='pl-10 py-6 space-y-6 min-w-56 w-2/5'>
             <div className='flex flex-col items-start gap-4'>
-              <H5 className='text-white text-left'>Newsletter</H5>
-              <EmailInput email={email} onChange={setEmail} onSubmit={handleSubmit} isLoading={isLoading} />
+              <H5 className='text-white text-left' delay={500}>
+                Newsletter
+              </H5>
+              <EmailInput email={email} onChange={setEmail} onSubmit={handleSubmit} isLoading={isLoading} delay={600} />
             </div>
 
             {listId && <input type='hidden' name='listId' value={listId} />}
           </form>
         ) : (
           <div className='text-left'>
-            <H6 className='text-white mb-2'>Welcome to nerds community!</H6>
-            <TextSm className='text-white mb-2'>You've been successfully subscribed to our newsletter.</TextSm>
+            <H6 className='text-white mb-2' delay={200} immediate={true}>
+              Welcome to nerds community!
+            </H6>
+            <TextSm className='text-white mb-2' delay={300} immediate={true}>
+              You've been successfully subscribed to our newsletter.
+            </TextSm>
           </div>
         )}
       </div>

@@ -83,27 +83,26 @@ function UnsubscribePage() {
   return (
     <PageLayout>
       <div className='mb-8'>
-        <H4 className='text-white'>We're sorry to see you go 👋🏼</H4>
+        <H4 className='text-white' delay={200}>
+          We're sorry to see you go 👋🏼
+        </H4>
       </div>
 
       <div className='md:pl-10 space-y-6'>
-        <Paragraph className='text-white mb-2'>
+        <Paragraph className='text-white mb-2' delay={300}>
           You've been <strong className='font-bold'>unsubscribed</strong> from our emails.
         </Paragraph>
-        <Paragraph className='text-white mb-2'>
+        <Paragraph className='text-white mb-2' delay={400}>
           We'll stop sending you updates, news, and insights from Nerd Studio.
         </Paragraph>
-        <Paragraph className='my-7 text-white'>
+        <Paragraph className='my-7 text-white' delay={500}>
           If this was a mistake, you can resubscribe{' '}
-          <a
-            href={`/resubscribe?email=${email}&listId=${listId}`}
-            className='font-medium underline text-primary'
-          >
+          <a href={`/resubscribe?email=${email}&listId=${listId}`} className='font-medium underline text-primary'>
             here
           </a>
           .
         </Paragraph>
-        <Paragraph className='text-white mt-2'>
+        <Paragraph className='text-white mt-2' delay={600}>
           We only send occasional emails about design, development, and digital trends — no spam, ever.
         </Paragraph>
 
@@ -111,25 +110,32 @@ function UnsubscribePage() {
 
         {feedbackSubmitted ? (
           <div className='text-center'>
-            <H6 className='text-white'>Thank you for your feedback!</H6>
+            <H6 className='text-white' delay={200} immediate={true}>
+              Thank you for your feedback!
+            </H6>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
             <div className='flex items-center gap-5 md:gap-20 flex-col md:flex-row'>
               <div>
-                <Paragraph className='text-white mb-4 text-left'>Could you tell us why you're unsubscribing?</Paragraph>
+                <Paragraph className='text-white mb-4 text-left' delay={700}>
+                  Could you tell us why you're unsubscribing?
+                </Paragraph>
                 <RadioGroup
                   options={UNSUBSCRIBE_REASONS}
                   value={reason}
                   onChange={(value) => setReason(value as UnsubscribeReason)}
                   name='reason'
+                  delay={750}
                 />
               </div>
 
               <div className='flex-shrink-0'>
                 {isSubmittingFeedback ? (
                   <div className='text-center'>
-                    <H6 className='text-white'>Submitting your feedback...</H6>
+                    <H6 className='text-white' delay={200} immediate={true}>
+                      Submitting your feedback...
+                    </H6>
                   </div>
                 ) : (
                   <AnimatedButton
@@ -137,6 +143,7 @@ function UnsubscribePage() {
                     label='SUBMIT - FEEDBACK - '
                     disabled={isSubmittingFeedback || !reason}
                     isLoading={isSubmittingFeedback}
+                    delay={800}
                   />
                 )}
               </div>

@@ -60,40 +60,51 @@ function ResubscribePage() {
   return (
     <PageLayout>
       <div className='mb-8'>
-        <H4 className='text-white'>Welcome back! 🎉</H4>
+        <H4 className='text-white' delay={200}>
+          Welcome back! 🎉
+        </H4>
       </div>
 
       <div className='md:pl-10 space-y-6'>
         {isLoading ? (
           <div className='text-center'>
-            <H6 className='text-white'>Resubscribing you...</H6>
+            <H6 className='text-white' delay={300}>
+              Resubscribing you...
+            </H6>
           </div>
         ) : isSuccess ? (
           <div className='bg-green-900/20 border border-green-500/30 rounded-lg p-4 mb-6'>
-            <H5 className='text-white mb-4'>Thank you for resubscribing!</H5>
-            <Paragraph className='text-white text-sm mb-2'>
+            <H5 className='text-white mb-4' delay={300} immediate={true}>
+              Thank you for resubscribing!
+            </H5>
+            <Paragraph className='text-white text-sm mb-2' delay={400} immediate={true}>
               You can expect to receive our next newsletter soon.
             </Paragraph>
-            <Paragraph className='text-white text-sm'>Redirecting you to our website in a few seconds...</Paragraph>
+            <Paragraph className='text-white text-sm' delay={500} immediate={true}>
+              Redirecting you to our website in a few seconds...
+            </Paragraph>
           </div>
         ) : (
           <div className='space-y-6'>
             <div className='bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6'>
-              <Paragraph className='text-white text-sm mb-2'>
+              <Paragraph className='text-white text-sm mb-2' delay={300}>
                 <strong>Something went wrong</strong>
               </Paragraph>
-              <Paragraph className='text-white text-sm'>
+              <Paragraph className='text-white text-sm' delay={400}>
                 We couldn't resubscribe you at this time. Please try again later.
               </Paragraph>
             </div>
 
             <div className='text-center'>
-              <H6 className='text-white mb-4'>{message || error}</H6>
+              <H6 className='text-white mb-4' delay={500}>
+                {message || error}
+              </H6>
               <AnimatedButton
                 onClick={handleResubscribe}
                 label='TRY - AGAIN - '
                 disabled={isLoading}
                 isLoading={isLoading}
+                delay={600}
               />
             </div>
           </div>

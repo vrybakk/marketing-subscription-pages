@@ -23,7 +23,9 @@ const PageLayout = ({
       >
         <CloseIcon />
       </button>
-      <div className='max-w-5xl w-full overflow-y-auto overflow-x-hidden max-md:py-14'>{children}</div>
+      <div className='max-w-5xl w-full overflow-y-auto overflow-x-hidden max-md:py-14 page-container hide-scrollbar'>
+        {children}
+      </div>
     </div>
   );
 };
