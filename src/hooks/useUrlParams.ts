@@ -20,7 +20,7 @@ const useUrlParams = (): UrlParams => {
 
     if (!listIdParam) {
       console.error('Missing listId parameter');
-      window.location.href = process.env.MAIN_DOMAIN_URL || '';
+      window.location.href = 'https://nerd-stud.io';
       return;
     }
 

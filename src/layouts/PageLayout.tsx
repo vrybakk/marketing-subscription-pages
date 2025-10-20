@@ -10,7 +10,7 @@ interface PageLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
 const PageLayout = ({
   children,
   onClose = () => {
-    window.location.href = process.env.MAIN_DOMAIN_URL || '';
+    window.location.href = 'https://nerd-stud.io';
   },
   className = '',
   ...props
