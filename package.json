@@ -15,7 +15,8 @@
   "scripts": {
     "dev": "bun --hot src/index.tsx",
     "start": "NODE_ENV=production bun src/index.tsx",
-    "build": "bun run build.ts"
+    "build": "bun run build.ts",
+    "clickup:fields": "bun get-current-list-fields.ts"
   },
   "dependencies": {
     "@react-spring/web": "^10.0.3",

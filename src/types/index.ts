@@ -93,8 +93,10 @@ export const CLICKUP_FIELD_NAMES = {
 } as const;
 
 export const CLICKUP_SUBSCRIPTION_VALUES = {
-  SUBSCRIBER: '4bd392c2-cece-4e61-93d2-e32e5b0e59cd',
-  UNSUBSCRIBER: '6fe39cef-89ae-4735-a2de-798c43dddda0',
+  SUBSCRIBER: '4bd392c2-cece-4e61-93d2-e32e5b0e59cd', // Subscriber Newsletter
+  UNSUBSCRIBER: '6fe39cef-89ae-4735-a2de-798c43dddda0', // Unsubscriber Newsletter
+  SUBSCRIBER_SALES: '0490c19d-b350-4ecb-94e7-029208fef725', // Subscriber Sales Sequence
+  UNSUBSCRIBER_SALES: 'a2a199c2-c628-4dff-9272-71a835b2b610', // Unsubscriber Sales Sequence
 } as const;
 
 export const CLICKUP_UNSUBSCRIBE_REASONS = {

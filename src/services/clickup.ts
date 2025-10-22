@@ -230,7 +230,7 @@ export class ClickUpService {
   /**
    * Subscribe a lead to newsletter
    */
-  async subscribeLead(email: string): Promise<ClickUpTask> {
+  async subscribeLead(email: string, listId?: string): Promise<ClickUpTask> {
     try {
       let lead: ClickUpTask | null = null;
 
@@ -245,16 +245,19 @@ export class ClickUpService {
         lead = await this.createLead(email);
       }
 
+      const subscriptionValue =
+        listId === '4' ? CLICKUP_SUBSCRIPTION_VALUES.SUBSCRIBER : CLICKUP_SUBSCRIPTION_VALUES.SUBSCRIBER_SALES;
+
       const currentSubscription = lead.custom_fields?.find(
         (field) => field.name === CLICKUP_FIELD_NAMES.EMAIL_SUBSCRIPTION
       );
 
-      if (currentSubscription?.value === CLICKUP_SUBSCRIPTION_VALUES.SUBSCRIBER) {
+      if (currentSubscription?.value === subscriptionValue) {
         return lead;
       }
 
       const fields = {
-        [CLICKUP_FIELD_NAMES.EMAIL_SUBSCRIPTION]: CLICKUP_SUBSCRIPTION_VALUES.SUBSCRIBER,
+        [CLICKUP_FIELD_NAMES.EMAIL_SUBSCRIPTION]: subscriptionValue,
         [CLICKUP_FIELD_NAMES.SUBSCRIBED_AT]: Math.floor(Date.now() / 1000) * 1000,
         [CLICKUP_FIELD_NAMES.UNSUBSCRIBE_AT]: null,
         [CLICKUP_FIELD_NAMES.UNSUBSCRIBE_REASON]: null,
@@ -270,7 +273,7 @@ export class ClickUpService {
   /**
    * Unsubscribe a lead from newsletter
    */
-  async unsubscribeLead(email: string, reason: string): Promise<ClickUpTask> {
+  async unsubscribeLead(email: string, reason: string, listId?: string): Promise<ClickUpTask> {
     try {
       let lead: ClickUpTask | null = null;
 
@@ -285,16 +288,19 @@ export class ClickUpService {
         lead = await this.createLead(email);
       }
 
+      const unsubscriptionValue =
+        listId === '4' ? CLICKUP_SUBSCRIPTION_VALUES.UNSUBSCRIBER : CLICKUP_SUBSCRIPTION_VALUES.UNSUBSCRIBER_SALES;
+
       const currentSubscription = lead.custom_fields?.find(
         (field) => field.name === CLICKUP_FIELD_NAMES.EMAIL_SUBSCRIPTION
       );
 
-      if (currentSubscription?.value === CLICKUP_SUBSCRIPTION_VALUES.UNSUBSCRIBER) {
+      if (currentSubscription?.value === unsubscriptionValue) {
         return lead;
       }
 
       const fields = {
-        [CLICKUP_FIELD_NAMES.EMAIL_SUBSCRIPTION]: CLICKUP_SUBSCRIPTION_VALUES.UNSUBSCRIBER,
+        [CLICKUP_FIELD_NAMES.EMAIL_SUBSCRIPTION]: unsubscriptionValue,
         [CLICKUP_FIELD_NAMES.UNSUBSCRIBE_AT]: Date.now().toString(),
         [CLICKUP_FIELD_NAMES.UNSUBSCRIBE_REASON]:
           CLICKUP_UNSUBSCRIBE_REASONS[reason as keyof typeof CLICKUP_UNSUBSCRIBE_REASONS] || reason,
@@ -305,6 +311,323 @@ export class ClickUpService {
       console.error('Error in unsubscribeLead:', error);
       throw error;
     }
+  }
+}
+
+/**
+ * Get all teams (spaces) from ClickUp
+ */
+export async function getAllTeams(): Promise<any[]> {
+  try {
+    const response = await fetchWithTimeout(
+      `${CLICKUP_API_BASE}/team`,
+      {
+        headers: getHeaders(),
+      },
+      5000
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch teams: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.teams || [];
+  } catch (error) {
+    console.error('Error fetching teams:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get all spaces for a specific team
+ */
+export async function getTeamSpaces(teamId: string): Promise<any[]> {
+  try {
+    const response = await fetchWithTimeout(
+      `${CLICKUP_API_BASE}/team/${teamId}/space`,
+      {
+        headers: getHeaders(),
+      },
+      5000
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch spaces for team ${teamId}: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.spaces || [];
+  } catch (error) {
+    console.error('Error fetching spaces:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get all lists for a specific space
+ */
+export async function getSpaceLists(spaceId: string): Promise<any[]> {
+  try {
+    const response = await fetchWithTimeout(
+      `${CLICKUP_API_BASE}/space/${spaceId}/list`,
+      {
+        headers: getHeaders(),
+      },
+      5000
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch lists for space ${spaceId}: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.lists || [];
+  } catch (error) {
+    console.error('Error fetching lists:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get all teams, spaces, and lists in a hierarchical structure
+ */
+export async function getAllClickUpData(): Promise<{
+  teams: Array<{
+    id: string;
+    name: string;
+    spaces: Array<{
+      id: string;
+      name: string;
+      lists: Array<{
+        id: string;
+        name: string;
+      }>;
+    }>;
+  }>;
+}> {
+  try {
+    const teams = await getAllTeams();
+    const result = [];
+
+    for (const team of teams) {
+      const spaces = await getTeamSpaces(team.id);
+      const spacesWithLists = [];
+
+      for (const space of spaces) {
+        const lists = await getSpaceLists(space.id);
+        spacesWithLists.push({
+          id: space.id,
+          name: space.name,
+          lists: lists.map((list) => ({
+            id: list.id,
+            name: list.name,
+          })),
+        });
+      }
+
+      result.push({
+        id: team.id,
+        name: team.name,
+        spaces: spacesWithLists,
+      });
+    }
+
+    return { teams: result };
+  } catch (error) {
+    console.error('Error fetching all ClickUp data:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get all custom fields for a specific list
+ */
+export async function getListFields(listId: string): Promise<any[]> {
+  try {
+    const response = await fetchWithTimeout(
+      `${CLICKUP_API_BASE}/list/${listId}/field`,
+      {
+        headers: getHeaders(),
+      },
+      5000
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch fields for list ${listId}: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.fields || [];
+  } catch (error) {
+    console.error('Error fetching list fields:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get all custom fields for all lists in a space
+ */
+export async function getSpaceFields(spaceId: string): Promise<{
+  spaceId: string;
+  spaceName: string;
+  lists: Array<{
+    id: string;
+    name: string;
+    fields: any[];
+  }>;
+}> {
+  try {
+    const lists = await getSpaceLists(spaceId);
+    const listsWithFields = [];
+
+    for (const list of lists) {
+      const fields = await getListFields(list.id);
+      listsWithFields.push({
+        id: list.id,
+        name: list.name,
+        fields: fields,
+      });
+    }
+
+    // Get space name
+    const spaces = await getAllTeams();
+    let spaceName = 'Unknown Space';
+    for (const team of spaces) {
+      const teamSpaces = await getTeamSpaces(team.id);
+      const foundSpace = teamSpaces.find((s) => s.id === spaceId);
+      if (foundSpace) {
+        spaceName = foundSpace.name;
+        break;
+      }
+    }
+
+    return {
+      spaceId,
+      spaceName,
+      lists: listsWithFields,
+    };
+  } catch (error) {
+    console.error('Error fetching space fields:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get all custom fields for all lists in all spaces
+ */
+export async function getAllClickUpFields(): Promise<{
+  teams: Array<{
+    id: string;
+    name: string;
+    spaces: Array<{
+      id: string;
+      name: string;
+      lists: Array<{
+        id: string;
+        name: string;
+        fields: any[];
+      }>;
+    }>;
+  }>;
+}> {
+  try {
+    const teams = await getAllTeams();
+    const result = [];
+
+    for (const team of teams) {
+      const spaces = await getTeamSpaces(team.id);
+      const spacesWithFields = [];
+
+      for (const space of spaces) {
+        const lists = await getSpaceLists(space.id);
+        const listsWithFields = [];
+
+        for (const list of lists) {
+          const fields = await getListFields(list.id);
+          listsWithFields.push({
+            id: list.id,
+            name: list.name,
+            fields: fields,
+          });
+        }
+
+        spacesWithFields.push({
+          id: space.id,
+          name: space.name,
+          lists: listsWithFields,
+        });
+      }
+
+      result.push({
+        id: team.id,
+        name: team.name,
+        spaces: spacesWithFields,
+      });
+    }
+
+    return { teams: result };
+  } catch (error) {
+    console.error('Error fetching all ClickUp fields:', error);
+    throw error;
+  }
+}
+
+/**
+ * Get custom fields and dropdown options for a specific list
+ */
+export async function getListFieldsAndOptions(listId: string): Promise<{
+  listId: string;
+  listName: string;
+  fields: Array<{
+    id: string;
+    name: string;
+    type: string;
+    options?: Array<{
+      id: string;
+      name: string;
+    }>;
+  }>;
+}> {
+  try {
+    // Get list details first
+    const listResponse = await fetchWithTimeout(
+      `${CLICKUP_API_BASE}/list/${listId}`,
+      {
+        headers: getHeaders(),
+      },
+      5000
+    );
+
+    if (!listResponse.ok) {
+      throw new Error(`Failed to fetch list details: ${listResponse.status} ${listResponse.statusText}`);
+    }
+
+    const listData = await listResponse.json();
+    const listName = listData.name || 'Unknown List';
+
+    // Get fields for the list
+    const fields = await getListFields(listId);
+
+    return {
+      listId,
+      listName,
+      fields: fields.map((field) => ({
+        id: field.id,
+        name: field.name,
+        type: field.type,
+        options:
+          field.type === 'drop_down' && field.type_config?.options
+            ? field.type_config.options.map((option: any) => ({
+                id: option.id,
+                name: option.name,
+              }))
+            : undefined,
+      })),
+    };
+  } catch (error) {
+    console.error('Error fetching list fields and options:', error);
+    throw error;
   }
 }
 

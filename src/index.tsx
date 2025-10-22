@@ -1,7 +1,12 @@
 import { serve } from 'bun';
 import resubscribePage from './resubscribe.html';
 import { activeCampaignService } from './services/activecampaign';
-import { createClickUpService } from './services/clickup';
+import {
+  createClickUpService,
+  getAllClickUpData,
+  getAllClickUpFields,
+  getListFieldsAndOptions,
+} from './services/clickup';
 import subscribePage from './subscribe.html';
 import type { ApiResponse, SubscribeRequest, UnsubscribeReason, UnsubscribeRequest } from './types';
 import unsubscribePage from './unsubscribe.html';
@@ -64,7 +69,7 @@ const server = serve({
           }
 
           const result = await handleMultipleServices(
-            [clickUpService.subscribeLead(email), activeCampaignService.subscribeContact(email, listId)],
+            [clickUpService.subscribeLead(email, listId), activeCampaignService.subscribeContact(email, listId)],
             'Successfully subscribed to newsletter'
           );
 
@@ -110,7 +115,10 @@ const server = serve({
           }
 
           const result = await handleMultipleServices(
-            [clickUpService.unsubscribeLead(email, reason), activeCampaignService.unsubscribeContact(email, listId)],
+            [
+              clickUpService.unsubscribeLead(email, reason, listId),
+              activeCampaignService.unsubscribeContact(email, listId),
+            ],
             'Successfully unsubscribed from newsletter'
           );
 
@@ -169,6 +177,82 @@ const server = serve({
               success: false,
               message: 'Failed to submit feedback. Please try again.',
             } as ApiResponse,
+            { status: 500 }
+          );
+        }
+      },
+    },
+
+    '/api/clickup/lists': {
+      async GET() {
+        try {
+          const data = await getAllClickUpData();
+          return Response.json({
+            success: true,
+            data,
+          });
+        } catch (error) {
+          console.error('Error fetching ClickUp lists:', error);
+          return Response.json(
+            {
+              success: false,
+              message: 'Failed to fetch ClickUp lists',
+              error: error instanceof Error ? error.message : 'Unknown error',
+            },
+            { status: 500 }
+          );
+        }
+      },
+    },
+
+    '/api/clickup/fields': {
+      async GET() {
+        try {
+          const data = await getAllClickUpFields();
+          return Response.json({
+            success: true,
+            data,
+          });
+        } catch (error) {
+          console.error('Error fetching ClickUp fields:', error);
+          return Response.json(
+            {
+              success: false,
+              message: 'Failed to fetch ClickUp fields',
+              error: error instanceof Error ? error.message : 'Unknown error',
+            },
+            { status: 500 }
+          );
+        }
+      },
+    },
+
+    '/api/clickup/current-list-fields': {
+      async GET() {
+        try {
+          if (!CLICKUP_LEADS_LIST_ID) {
+            return Response.json(
+              {
+                success: false,
+                message: 'CLICKUP_LEADS_LIST_ID environment variable is required',
+              },
+              { status: 400 }
+            );
+          }
+
+          const data = await getListFieldsAndOptions(CLICKUP_LEADS_LIST_ID);
+          return Response.json({
+            success: true,
+            data,
+          });
+        } catch (error) {
+          console.error('Error fetching current list fields:', error);
+          return Response.json(
+            {
+              success: false,
+              message: 'Failed to fetch current list fields',
+              error: error instanceof Error ? error.message : 'Unknown error',
+            },
             { status: 500 }
           );
         }
